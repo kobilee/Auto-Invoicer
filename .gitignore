@@ -2,3 +2,4 @@ pdf/
 .venv
 *.pyc
 logs/
+database/app.db

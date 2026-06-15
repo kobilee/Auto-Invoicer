@@ -1,17 +1,11 @@
 import fitz
 import os
-import win32com.client as win32
-import pandas as pd
-import shutil
-import json
 from src.backend.documents import DocumentProcessor
 import src.backend.constants as c
-INVOICE_TOTAL = "Invoice Total"
-EMAIL = "email"
 
 class InvoiceProcessor(DocumentProcessor):
-    def __init__(self, config):
-        super().__init__(config)
+    def __init__(self, config, client_repo, email_sender, run_history_repo=None):
+        super().__init__(config, client_repo, email_sender, run_history_repo)
         self.doc_type = "invoice"
         
     def pdf(self, file, temp_dir):

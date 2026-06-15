@@ -1,28 +1,45 @@
-import json
 import os
 
-def load_settings(json_path, document_type=None):
-    if not os.path.isfile(json_path):
-        raise FileNotFoundError(f"The configuration file '{json_path}' was not found.")
-    
-    with open(json_path, 'r') as file:
-        config = json.load(file)
-    
+from src.email.templates import DEFAULT_EMAIL_BODY_TEMPLATE
+
+DEFAULT_CONFIG = {
+    "input_statements": "pdf/statements",
+    "input_invoices": "pdf/invoices",
+    "report": os.path.join(os.getcwd(), "pdf", "reports"),
+    "pdf_invoice": "Invoice #",
+    "pdf_invoice_customer": "Customer #",
+    "pdf_statement": "Stmt Date",
+    "pdf_statement_customer": "Customer No.",
+    "send_email": False,
+    "clear_inputs": False,
+    "cc": "",
+    "email_provider": "outlook",
+    "smtp_host": "",
+    "smtp_port": 587,
+    "smtp_username": "",
+    "smtp_password": "",
+    "smtp_use_tls": True,
+    "smtp_from_address": "",
+    "email_body_template": DEFAULT_EMAIL_BODY_TEMPLATE,
+}
+
+
+def load_settings(settings_repo, document_type=None):
+    config = {**DEFAULT_CONFIG, **settings_repo.get_all()}
+
     base_dir = os.getcwd()
 
-    if document_type == 'invoice':
-        config['input'] = os.path.join(base_dir, config['input_invoices'])
-    elif document_type == 'statement':
-        config['input'] = os.path.join(base_dir, config['input_statements'])
-    
-    config['excel'] = os.path.join(base_dir, config['database_dir'], config['database_filename'])
+    if document_type == "invoice":
+        config["input"] = os.path.join(base_dir, config["input_invoices"])
+    elif document_type == "statement":
+        config["input"] = os.path.join(base_dir, config["input_statements"])
 
-    if not os.path.exists(config['report']):
-        os.makedirs(config['report'])
+    if not os.path.exists(config["report"]):
+        os.makedirs(config["report"], exist_ok=True)
 
     return config
 
 
-def save_settings(config, json_path):
-    with open(json_path, 'w') as file:
-        json.dump(config, file, indent=4)
+def save_settings(settings_repo, config):
+    editable = {k: v for k, v in config.items() if k not in ("input",)}
+    settings_repo.set_many(editable)
