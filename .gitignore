@@ -2,3 +2,10 @@ pdf/
 .venv
 *.pyc
 logs/
+database/app.db
+# Local data: databases and their backups hold client emails and SMTP credentials
+database/*.db
+database/*.db.*
+*.db.bak*
+*.sqlite
+.claude/
