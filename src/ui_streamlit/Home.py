@@ -154,6 +154,17 @@ def failure_rows(results):
     ]
 
 
+def back_to_upload_button():
+    """Lets the user abandon this batch (e.g. the wrong PDF was uploaded) and pick files again."""
+    names = st.session_state.get("uploaded_names") or []
+    col_info, col_back = st.columns([3, 1])
+    if names:
+        col_info.caption(f"Processing **{st.session_state.doc_type}**: {', '.join(names)}")
+    if col_back.button("Back to upload", key="back_to_upload", help="Discard these files and upload different ones. Nothing has been sent yet."):
+        reset_processing_state(st.session_state)
+        st.rerun()
+
+
 def upload_stage():
     doc_type = st.radio("Document type", ["invoice", "statement"], horizontal=True)
     uploaded_files = st.file_uploader("Upload PDF(s)", type=["pdf"], accept_multiple_files=True)
@@ -186,6 +197,7 @@ def upload_stage():
         st.session_state.config = config
         st.session_state.input_dir = input_dir
         st.session_state.temp_dir = temp_dir
+        st.session_state.uploaded_names = [f.name for f in uploaded_files]
         st.session_state.final_list = list(processor.final_list)
         st.session_state.unmatched = list(processor.unmatched)
         st.session_state.stage = "unmatched" if processor.unmatched else "review"
@@ -194,6 +206,7 @@ def upload_stage():
 
 def unmatched_stage():
     st.subheader("Unmatched Documents")
+    back_to_upload_button()
     st.write("These customer numbers were not found in the client database. Add an email to include them.")
 
     refresh_from_db()
@@ -244,6 +257,7 @@ def unmatched_stage():
 
 def review_stage():
     st.subheader("Review")
+    back_to_upload_button()
 
     refresh_from_db()
     config = st.session_state.config
