@@ -12,5 +12,7 @@ def get_email_sender(config):
             password=config["smtp_password"],
             use_tls=config.get("smtp_use_tls", True),
             from_address=config.get("smtp_from_address") or config["smtp_username"],
+            max_workers=int(config.get("smtp_max_workers", 3)),
+            rate_per_minute=float(config.get("smtp_rate_per_minute", 30)),
         )
     return OutlookEmailSender()

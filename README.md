@@ -15,7 +15,20 @@ To set up Auto-Invoicer on a new machine, follow these steps:
 4. If migrating from an older installation that used `database/emailfile.xlsx`, `src/config/setting.json`, and `logs/invoice_runs.log`, run the one-time migration:
    - `python -m src.migration.migrate_to_sqlite`
 
-   This populates `database/app.db` with your clients, settings, and run history. A fresh install will create an empty `database/app.db` automatically on first run.
+   This populates the database with your clients, settings, and run history.
+
+# Database
+
+The database lives outside the project folder, at `%LOCALAPPDATA%\AutoInvoicer\app.db`
+(e.g. `C:\Users\<you>\AppData\Local\AutoInvoicer\app.db`), so it survives `git pull`,
+re-cloning, and starting the app from any folder. The path in use is shown at the bottom of the
+Home page sidebar.
+
+- **First run:** if that file doesn't exist yet but an older `database/app.db` exists in the
+  project folder, it is copied over once.
+- **Backups:** the first time the app starts in each calendar quarter it writes
+  `%LOCALAPPDATA%\AutoInvoicer\backups\app-<year>Q<n>-<date>.db`. Backups older than one year
+  are deleted automatically. To restore, close the app and copy a backup over `app.db`.
 5. Start the app (see Usage below) and open the **Settings** page to configure your
    folders, PDF anchor strings, and email provider before processing any documents.
 

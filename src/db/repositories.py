@@ -1,6 +1,7 @@
 import json
 
-from src.db.database import get_connection, DB_PATH
+from src.db.database import get_connection
+from src.paths import DB_PATH
 
 
 class ClientRepository:
@@ -10,21 +11,23 @@ class ClientRepository:
     def get_all(self):
         conn = get_connection(self.db_path)
         try:
-            clients = conn.execute(
-                "SELECT id, customer_number, name FROM clients ORDER BY customer_number"
+            rows = conn.execute(
+                """
+                SELECT c.customer_number, c.name, e.email
+                FROM clients c
+                LEFT JOIN client_emails e ON e.client_id = c.id
+                ORDER BY c.customer_number, e.id
+                """
             ).fetchall()
-            result = []
-            for client in clients:
-                emails = conn.execute(
-                    "SELECT email FROM client_emails WHERE client_id = ? ORDER BY id",
-                    (client["id"],),
-                ).fetchall()
-                result.append({
-                    "customer_number": client["customer_number"],
-                    "name": client["name"],
-                    "emails": [row["email"] for row in emails],
-                })
-            return result
+            result = {}
+            for row in rows:
+                client = result.setdefault(
+                    row["customer_number"],
+                    {"customer_number": row["customer_number"], "name": row["name"], "emails": []},
+                )
+                if row["email"] is not None:
+                    client["emails"].append(row["email"])
+            return list(result.values())
         finally:
             conn.close()
 
@@ -147,30 +150,33 @@ class RunHistoryRepository:
         self.db_path = db_path
 
     def add_run(self, document_type, send_email, clear_inputs, cc, files,
-                 emails_sent=0, emails_failed=0, notes=None, run_timestamp=None):
+                 emails_sent=0, emails_failed=0, notes=None, run_timestamp=None, documents=None):
         conn = get_connection(self.db_path)
         try:
             if run_timestamp:
-                conn.execute(
+                cursor = conn.execute(
                     """
                     INSERT INTO run_history
-                        (run_timestamp, document_type, send_email, clear_inputs, cc, files, emails_sent, emails_failed, notes)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        (run_timestamp, document_type, send_email, clear_inputs, cc, files, documents,
+                         emails_sent, emails_failed, notes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (run_timestamp, document_type, int(send_email), int(clear_inputs), cc, files,
+                    (run_timestamp, document_type, int(send_email), int(clear_inputs), cc, files, documents,
                      emails_sent, emails_failed, notes),
                 )
             else:
-                conn.execute(
+                cursor = conn.execute(
                     """
                     INSERT INTO run_history
-                        (document_type, send_email, clear_inputs, cc, files, emails_sent, emails_failed, notes)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        (document_type, send_email, clear_inputs, cc, files, documents,
+                         emails_sent, emails_failed, notes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (document_type, int(send_email), int(clear_inputs), cc, files,
+                    (document_type, int(send_email), int(clear_inputs), cc, files, documents,
                      emails_sent, emails_failed, notes),
                 )
             conn.commit()
+            return cursor.lastrowid
         finally:
             conn.close()
 
@@ -198,5 +204,43 @@ class RunHistoryRepository:
                 (document_type,),
             ).fetchone()
             return dict(row) if row else None
+        finally:
+            conn.close()
+
+
+class SendLogRepository:
+    """Per-document record of every email the app tried to send."""
+
+    def __init__(self, db_path=DB_PATH):
+        self.db_path = db_path
+
+    def add_many(self, run_id, document_type, entries):
+        """entries: iterable of dicts with document_number, customer_number, recipient, status, error."""
+        conn = get_connection(self.db_path)
+        try:
+            conn.executemany(
+                """
+                INSERT INTO send_log
+                    (run_id, document_type, document_number, customer_number, recipient, status, error)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (run_id, document_type, e.get("document_number"), e.get("customer_number"),
+                     e.get("recipient"), e["status"], e.get("error"))
+                    for e in entries
+                ],
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    def get_recent(self, document_type, limit=5):
+        conn = get_connection(self.db_path)
+        try:
+            rows = conn.execute(
+                "SELECT * FROM send_log WHERE document_type = ? ORDER BY sent_at DESC, id DESC LIMIT ?",
+                (document_type, limit),
+            ).fetchall()
+            return [dict(row) for row in rows]
         finally:
             conn.close()

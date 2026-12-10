@@ -4,8 +4,8 @@ from src.backend.documents import DocumentProcessor
 import src.backend.constants as c
 
 class InvoiceProcessor(DocumentProcessor):
-    def __init__(self, config, client_repo, email_sender, run_history_repo=None):
-        super().__init__(config, client_repo, email_sender, run_history_repo)
+    def __init__(self, config, client_repo, email_sender, run_history_repo=None, send_log_repo=None):
+        super().__init__(config, client_repo, email_sender, run_history_repo, send_log_repo)
         self.doc_type = "invoice"
         
     def pdf(self, file, temp_dir):

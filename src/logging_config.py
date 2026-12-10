@@ -1,7 +1,8 @@
 import logging
 import os
 
-LOG_DIR = os.path.join(os.getcwd(), "logs")
+from src.paths import LOG_DIR
+
 LOG_FILE = os.path.join(LOG_DIR, "app.log")
 
 _configured = False

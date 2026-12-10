@@ -27,7 +27,22 @@ CREATE TABLE IF NOT EXISTS run_history (
     clear_inputs INTEGER NOT NULL,
     cc TEXT,
     files TEXT,
+    documents TEXT,
     emails_sent INTEGER DEFAULT 0,
     emails_failed INTEGER DEFAULT 0,
     notes TEXT
 );
+
+CREATE TABLE IF NOT EXISTS send_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER REFERENCES run_history(id) ON DELETE CASCADE,
+    sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+    document_type TEXT NOT NULL,
+    document_number TEXT,
+    customer_number TEXT,
+    recipient TEXT,
+    status TEXT NOT NULL,
+    error TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_send_log_type_time ON send_log(document_type, sent_at);

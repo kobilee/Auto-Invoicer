@@ -1,11 +1,12 @@
 import os
 
 from src.email.templates import DEFAULT_EMAIL_BODY_TEMPLATE
+from src.paths import PROJECT_ROOT
 
 DEFAULT_CONFIG = {
     "input_statements": "pdf/statements",
     "input_invoices": "pdf/invoices",
-    "report": os.path.join(os.getcwd(), "pdf", "reports"),
+    "report": os.path.join(PROJECT_ROOT, "pdf", "reports"),
     "pdf_invoice": "Invoice #",
     "pdf_invoice_customer": "Customer #",
     "pdf_statement": "Stmt Date",
@@ -20,6 +21,9 @@ DEFAULT_CONFIG = {
     "smtp_password": "",
     "smtp_use_tls": True,
     "smtp_from_address": "",
+    # Microsoft 365 limits: 3 concurrent connections, 30 messages/minute per mailbox.
+    "smtp_max_workers": 3,
+    "smtp_rate_per_minute": 30,
     "email_body_template": DEFAULT_EMAIL_BODY_TEMPLATE,
 }
 
@@ -27,7 +31,7 @@ DEFAULT_CONFIG = {
 def load_settings(settings_repo, document_type=None):
     config = {**DEFAULT_CONFIG, **settings_repo.get_all()}
 
-    base_dir = os.getcwd()
+    base_dir = PROJECT_ROOT
 
     if document_type == "invoice":
         config["input"] = os.path.join(base_dir, config["input_invoices"])
