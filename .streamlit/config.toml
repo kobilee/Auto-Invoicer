@@ -1,0 +1,33 @@
+# Porta Mini Storage brand theme (colours and fonts taken from portamini.com).
+[theme]
+base = "light"
+primaryColor = "#C22530"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F8"
+textColor = "#333333"
+linkColor = "#C22530"
+linkUnderline = false
+codeTextColor = "#585858"
+borderColor = "#DDE2E9"
+dataframeBorderColor = "#E6E9EE"
+dataframeHeaderBackgroundColor = "#F3F5F8"
+redColor = "#C22530"
+blueColor = "#1C244B"
+font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap, sans-serif"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap, sans-serif"
+headingFontWeights = [800, 800, 700, 700, 700, 700]
+baseRadius = "6px"
+buttonRadius = "6px"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#F3F5F8"
+secondaryBackgroundColor = "#FFFFFF"
+headingFontWeights = [800, 800, 700, 700, 700, 700]
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -14,10 +14,16 @@ from src.backend.statements import StatementProcessor
 from src.config.config import load_settings
 from src.email.factory import get_email_sender
 from src.paths import DB_PATH
+from src.ui_streamlit.branding import page_setup, steps
 from src.ui_streamlit.state import get_repos, get_send_log_repo, reset_processing_state
 
-st.set_page_config(page_title="Auto-Invoicer", page_icon=":receipt:")
-st.title("Auto-Invoicer")
+page_setup(
+    "Send invoices & statements",
+    "Upload PDFs, match each one to a client, review, and email them out.",
+    layout="wide",
+)
+
+STEPS = ["Upload", "Match clients", "Review", "Done"]
 
 client_repo, settings_repo, history_repo = get_repos()
 send_log_repo = get_send_log_repo()
@@ -51,7 +57,7 @@ def local_time(utc_text):
 def render_sidebar():
     with st.sidebar:
         for doc_type, label in (("invoice", "Invoices"), ("statement", "Statements")):
-            st.subheader(f"Last {label} sent")
+            st.subheader(f"Last {label.lower()} sent")
             last_run = history_repo.get_last_run(doc_type)
             if not last_run:
                 st.caption("No runs recorded yet.")
@@ -166,10 +172,11 @@ def back_to_upload_button():
 
 
 def upload_stage():
+    steps(STEPS, 0)
     doc_type = st.radio("Document type", ["invoice", "statement"], horizontal=True)
     uploaded_files = st.file_uploader("Upload PDF(s)", type=["pdf"], accept_multiple_files=True)
 
-    if st.button("Process Documents", disabled=not uploaded_files):
+    if st.button("Process documents", type="primary", disabled=not uploaded_files):
         config = load_settings(settings_repo, doc_type)
         processor = build_processor(doc_type, config)
         processor.load_client_data()
@@ -205,7 +212,8 @@ def upload_stage():
 
 
 def unmatched_stage():
-    st.subheader("Unmatched Documents")
+    steps(STEPS, 1)
+    st.subheader("Unmatched documents")
     back_to_upload_button()
     st.write("These customer numbers were not found in the client database. Add an email to include them.")
 
@@ -256,6 +264,7 @@ def unmatched_stage():
 
 
 def review_stage():
+    steps(STEPS, 2)
     st.subheader("Review")
     back_to_upload_button()
 
@@ -354,6 +363,7 @@ def review_stage():
 
 
 def done_stage():
+    steps(STEPS, 3)
     st.subheader("Done")
     summary = st.session_state.summary
     if summary["send_email"]:

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 77" width="304" height="77">
+  <!-- Porta Mini Storage wordmark: red frame with a gap in the bottom edge for STORAGE. -->
+  <g fill="#C22530">
+    <rect x="0" y="0" width="304" height="7"/>
+    <rect x="0" y="0" width="16" height="77"/>
+    <rect x="288" y="0" width="16" height="77"/>
+    <rect x="0" y="70" width="96" height="7"/>
+    <rect x="208" y="70" width="96" height="7"/>
+  </g>
+  <text x="152" y="52" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="40" font-weight="700" fill="#1E1E1E">Porta<tspan fill="#C22530">·</tspan>Mini</text>
+  <text x="152" y="77" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="13" font-weight="700" letter-spacing="3" fill="#1E1E1E">STORAGE</text>
+</svg>

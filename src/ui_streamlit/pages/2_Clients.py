@@ -5,13 +5,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 import streamlit as st
 
+from src.ui_streamlit.branding import page_setup
 from src.ui_streamlit.state import get_repos
 
-st.set_page_config(page_title="Clients - Auto-Invoicer", page_icon=":busts_in_silhouette:")
-st.title("Clients")
-st.caption(
-    "Manage the customer number to email mapping used to match documents. "
-    "Changes save as soon as you press **Enter** (or click out of the cell)."
+page_setup(
+    "Clients",
+    "The email address(es) each customer number receives documents at. "
+    "Changes save as soon as you press **Enter** (or click out of the cell).",
+    layout="wide",
 )
 
 client_repo, _, _ = get_repos()

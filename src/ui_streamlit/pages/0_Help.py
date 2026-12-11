@@ -5,8 +5,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 import streamlit as st
 
-st.set_page_config(page_title="Help - Auto-Invoicer", page_icon=":question:")
-st.title("Help")
+from src.ui_streamlit.branding import page_setup
+
+page_setup("Help", "How the app works, and how to fix common problems.")
 
 st.markdown("""
 ## How it works
