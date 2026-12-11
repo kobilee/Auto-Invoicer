@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 import pandas as pd
 import streamlit as st
 
+from src.ui_streamlit.branding import page_setup
+
 from src.ui_streamlit.state import get_repos
 
 
@@ -18,8 +20,7 @@ def local_time(utc_text):
         return utc_text
     return utc.astimezone().strftime("%Y-%m-%d %H:%M")
 
-st.set_page_config(page_title="Run History - Auto-Invoicer", page_icon=":scroll:")
-st.title("Run History")
+page_setup("Run history", "Every processing run, with how many emails were sent or failed.", layout="wide")
 
 _, _, history_repo = get_repos()
 

@@ -5,11 +5,12 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 import streamlit as st
 
+from src.ui_streamlit.branding import page_setup
+
 from src.config.config import load_settings, save_settings
 from src.ui_streamlit.state import get_repos
 
-st.set_page_config(page_title="Settings - Auto-Invoicer", page_icon=":gear:")
-st.title("Settings")
+page_setup("Settings", "Folders, PDF reading, and how emails are sent.")
 
 _, settings_repo, _ = get_repos()
 config = load_settings(settings_repo)
@@ -48,7 +49,7 @@ with st.form("settings_form"):
     st.caption("Use {doc_type} as a placeholder for 'invoice' or 'statement'.")
     email_body_template = st.text_area("Body template", config["email_body_template"], height=200)
 
-    submitted = st.form_submit_button("Save")
+    submitted = st.form_submit_button("Save settings", type="primary")
 
 if submitted:
     config.update({

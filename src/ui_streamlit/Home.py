@@ -14,10 +14,16 @@ from src.backend.statements import StatementProcessor
 from src.config.config import load_settings
 from src.email.factory import get_email_sender
 from src.paths import DB_PATH
+from src.ui_streamlit.branding import page_setup, steps
 from src.ui_streamlit.state import get_repos, get_send_log_repo, reset_processing_state
 
-st.set_page_config(page_title="Auto-Invoicer", page_icon=":receipt:")
-st.title("Auto-Invoicer")
+page_setup(
+    "Send invoices & statements",
+    "Upload PDFs, match each one to a client, review, and email them out.",
+    layout="wide",
+)
+
+STEPS = ["Upload", "Match clients", "Review", "Done"]
 
 client_repo, settings_repo, history_repo = get_repos()
 send_log_repo = get_send_log_repo()
@@ -51,7 +57,7 @@ def local_time(utc_text):
 def render_sidebar():
     with st.sidebar:
         for doc_type, label in (("invoice", "Invoices"), ("statement", "Statements")):
-            st.subheader(f"Last {label} sent")
+            st.subheader(f"Last {label.lower()} sent")
             last_run = history_repo.get_last_run(doc_type)
             if not last_run:
                 st.caption("No runs recorded yet.")
@@ -154,11 +160,23 @@ def failure_rows(results):
     ]
 
 
+def back_to_upload_button():
+    """Lets the user abandon this batch (e.g. the wrong PDF was uploaded) and pick files again."""
+    names = st.session_state.get("uploaded_names") or []
+    col_info, col_back = st.columns([3, 1])
+    if names:
+        col_info.caption(f"Processing **{st.session_state.doc_type}**: {', '.join(names)}")
+    if col_back.button("Back to upload", key="back_to_upload", help="Discard these files and upload different ones. Nothing has been sent yet."):
+        reset_processing_state(st.session_state)
+        st.rerun()
+
+
 def upload_stage():
+    steps(STEPS, 0)
     doc_type = st.radio("Document type", ["invoice", "statement"], horizontal=True)
     uploaded_files = st.file_uploader("Upload PDF(s)", type=["pdf"], accept_multiple_files=True)
 
-    if st.button("Process Documents", disabled=not uploaded_files):
+    if st.button("Process documents", type="primary", disabled=not uploaded_files):
         config = load_settings(settings_repo, doc_type)
         processor = build_processor(doc_type, config)
         processor.load_client_data()
@@ -186,6 +204,7 @@ def upload_stage():
         st.session_state.config = config
         st.session_state.input_dir = input_dir
         st.session_state.temp_dir = temp_dir
+        st.session_state.uploaded_names = [f.name for f in uploaded_files]
         st.session_state.final_list = list(processor.final_list)
         st.session_state.unmatched = list(processor.unmatched)
         st.session_state.stage = "unmatched" if processor.unmatched else "review"
@@ -193,7 +212,9 @@ def upload_stage():
 
 
 def unmatched_stage():
-    st.subheader("Unmatched Documents")
+    steps(STEPS, 1)
+    st.subheader("Unmatched documents")
+    back_to_upload_button()
     st.write("These customer numbers were not found in the client database. Add an email to include them.")
 
     refresh_from_db()
@@ -243,7 +264,9 @@ def unmatched_stage():
 
 
 def review_stage():
+    steps(STEPS, 2)
     st.subheader("Review")
+    back_to_upload_button()
 
     refresh_from_db()
     config = st.session_state.config
@@ -340,6 +363,7 @@ def review_stage():
 
 
 def done_stage():
+    steps(STEPS, 3)
     st.subheader("Done")
     summary = st.session_state.summary
     if summary["send_email"]:

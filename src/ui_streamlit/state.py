@@ -37,6 +37,7 @@ def reset_processing_state(session_state):
         if path:
             shutil.rmtree(path, ignore_errors=True)
     for key in ("stage", "doc_type", "processor", "input_dir", "temp_dir",
-                "final_list", "unmatched", "summary", "failed_jobs", "report_ready"):
+                "final_list", "unmatched", "summary", "failed_jobs", "report_ready",
+                "uploaded_names"):
         session_state.pop(key, None)
     session_state["stage"] = "upload"
